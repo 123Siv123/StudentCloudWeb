@@ -171,5 +171,5 @@ B.Tech Artificial Intelligence and Data Science
 
 
 
-This project demonstrates a complete CRUD-based web application w
+This project demonstrates a complete web application 
 
