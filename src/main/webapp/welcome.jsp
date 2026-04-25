@@ -1,6 +1,14 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%
+    if(session.getAttribute("user") == null){
+        response.sendRedirect("login.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="UTF-8">
     <title>Welcome | StudentCloud</title>
     <link rel="manifest" href="manifest.json">
     
@@ -90,43 +98,80 @@
     font-size: 16px;
     transition: 0.3s;
 }
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+}
 
+.nav-links {
+    display: flex;
+}
+
+.nav-links a {
+    margin-left: 20px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
 .nav-links a:hover {
     color: #00e676;
 }
-        
+   .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    flex-wrap: wrap; /* 🔥 IMPORTANT */
+}
+
+.nav-links a {
+    margin: 10px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}     
     </style>
 </head>
 
 <body>
 <body>
 
-<!-- NAVBAR START -->
-<div class="navbar">
-    <div class="logo-text">StudentCloud</div>
-
-    <div class="nav-links">
-        <a href="welcome.jsp">Home</a>
-        <a href="index.jsp">Add Student</a>
-        <a href="viewStudents.jsp">View Students</a>
-    </div>
+<div class="nav-links">
+    
 </div>
-<!-- NAVBAR END -->
 
 <!-- YOUR EXISTING PAGE CONTENT BELOW -->
 
 
 <div class="welcome-box">
 
-    <!-- 🖼️ LOGO IMAGE AT TOP -->
-    <img src="images/logo.png" alt="StudentCloud Logo" class="logo">
+    <!-- ✅ LOGO HERE -->
+    <img src="images/logo.png" style="
+    display:block;
+    margin:0 auto 20px auto;
+    width:100px;">
 
     <h1>Welcome to StudentCloud</h1>
-    <p>Manage students easily using cloud-based technology</p>
 
+    <p>Manage students easily using cloud-based technology</p>
+   
+<a href="dashboard.jsp" style="
+display:inline-block;
+background:white;
+color:#4a00e0;
+padding:12px 25px;
+border-radius:25px;
+font-weight:bold;
+text-decoration:none;
+margin:10px;">
+📊 Dashboard
+</a>
     <!-- BUTTON -->
     <a class="button" href="index.jsp">Add Student</a>
 </div>
+
 
 </body>
 </html>

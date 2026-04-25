@@ -1,3 +1,9 @@
+<%
+    if(session.getAttribute("user") == null){
+        response.sendRedirect("login.jsp");
+        return;
+    }
+%>
 <%@ page import="java.sql.*" %>
 <%@ page import="studentcloud.app.DBConnection" %>
 
@@ -28,6 +34,21 @@
             box-shadow: 0 20px 40px rgba(0,0,0,0.3);
             max-width: 900px;
             margin: auto;
+        }
+
+        /* 🔍 SEARCH */
+        #searchInput {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        #searchInput:focus {
+            border-color: #4a00e0;
+            box-shadow: 0 0 8px rgba(74,0,224,0.4);
         }
 
         table {
@@ -65,105 +86,36 @@
             padding: 12px 30px;
             border-radius: 25px;
             font-weight: bold;
-            transition: 0.3s;
         }
 
-        .back a:hover {
-            transform: scale(1.05);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        /* 📱 MOBILE */
+        @media (max-width: 768px) {
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
         }
-        /* 📱 MOBILE RESPONSIVE */
-@media (max-width: 768px) {
-
-    /* NAVBAR */
-    .navbar {
-        flex-direction: column;
-        height: auto;
-        padding: 10px;
-    }
-
-    .nav-links {
-        margin-top: 10px;
-    }
-
-    .nav-links a {
-        margin: 10px;
-        font-size: 18px;
-        display: inline-block;
-    }
-
-    /* WELCOME BOX */
-    .welcome-box {
-        width: 90%;
-        padding: 30px 20px;
-    }
-
-    h1 {
-        font-size: 28px;
-    }
-
-    p {
-        font-size: 16px;
-    }
-
-    /* BUTTONS */
-    a.button, button {
-        width: 100%;
-        padding: 14px;
-        font-size: 18px;
-    }
-
-    /* FORMS */
-    input, select {
-        width: 100%;
-        font-size: 16px;
-    }
-
-    /* STUDENT CARDS */
-    .student-card {
-        width: 100%;
-        margin-bottom: 15px;
-    }
-
-    /* TABLE → SCROLL */
-    table {
-        display: block;
-        overflow-x: auto;
-        white-space: nowrap;
-    }
-}
-        
     </style>
 </head>
 
 <body>
-<%
-    String msg = request.getParameter("msg");
-    if ("deleted".equals(msg)) {
-%>
-    <div class="alert success">
-        Student deleted successfully!
-    </div>
-<%
-    } else if ("error".equals(msg)) {
-%>
-    <div class="alert error">
-        Error deleting student
-    </div>
-<%
-    }
-%>
-
 
 <h1>Student List</h1>
 
 <div class="card">
+
+    <!-- 🔍 SEARCH BAR -->
+    <input type="text" id="searchInput" placeholder="Search by name or department..."
+           onkeyup="filterStudents()">
+
     <table>
         <tr>
             <th>ID</th>
             <th>Name</th>
             <th>Department</th>
             <th>Email</th>
+            <th>Action</th>
         </tr>
 
         <%
@@ -174,24 +126,24 @@
 
                 while (rs.next()) {
         %>
-        <tr>
+        <tr class="student-row">
             <td><%= rs.getInt("id") %></td>
             <td><%= rs.getString("name") %></td>
             <td><%= rs.getString("department") %></td>
             <td><%= rs.getString("email") %></td>
             <td>
-        <a href="deleteStudent?id=<%= rs.getInt("id") %>"
-           onclick="return confirm('Delete this student?');"
-           style="color:red; font-weight:bold;">
-           Delete
-        </a>
-    </td>
+                <a href="deleteStudent?id=<%= rs.getInt("id") %>"
+                   onclick="return confirm('Delete this student?');"
+                   style="color:red; font-weight:bold;">
+                   Delete
+                </a>
+            </td>
         </tr>
         <%
                 }
                 con.close();
             } catch (Exception e) {
-                out.println("<tr><td colspan='4'>Error loading students</td></tr>");
+                out.println("<tr><td colspan='5'>Error loading students</td></tr>");
             }
         %>
     </table>
@@ -200,6 +152,25 @@
 <div class="back">
     <a href="welcome.jsp">Back to Welcome</a>
 </div>
+
+<!-- 🔥 SEARCH SCRIPT -->
+<script>
+function filterStudents() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let rows = document.getElementsByClassName("student-row");
+
+    for (let i = 0; i < rows.length; i++) {
+        let text = rows[i].innerText.toLowerCase();
+
+        if (text.includes(input)) {
+            rows[i].style.display = "";
+        } else {
+            rows[i].style.display = "none";
+        }
+    }
+}
+</script>
+
 
 </body>
 </html>

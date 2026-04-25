@@ -1,4 +1,10 @@
-<!DOCTYPE html>
+<%
+    if(session.getAttribute("user") == null){
+        response.sendRedirect("login.jsp");
+        return;
+    }
+%><!DOCTYPE html>
+
 <html>
 <head>
     <title>Add Student | StudentCloud</title>
