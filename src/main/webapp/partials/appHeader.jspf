@@ -1,0 +1,87 @@
+<%@ page import="java.util.Set" %>
+<%@ page import="studentcloud.web.Html" %>
+<%
+  String hdrCurrentUser = String.valueOf(session.getAttribute("user"));
+  if ("null".equals(hdrCurrentUser)) hdrCurrentUser = "";
+  String hdrInitials = hdrCurrentUser.isEmpty() ? "SC" : ("" + Character.toUpperCase(hdrCurrentUser.charAt(0)));
+  @SuppressWarnings("unchecked")
+  Set<String> hdrRoles = (Set<String>) session.getAttribute("roles");
+  boolean hdrIsAdmin = hdrRoles != null && hdrRoles.contains("ADMIN");
+  String hdrRoleLabel = hdrIsAdmin ? "ADMIN" : "STAFF";
+
+  String hdrActive = String.valueOf(request.getAttribute("_nav"));
+  if ("null".equals(hdrActive)) hdrActive = "";
+%>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar__logo">
+      <div class="sidebar__logo-mark" aria-hidden="true">SC</div>
+      <div class="sidebar__logo-text">
+        <div class="sidebar__logo-name">StudentCloud</div>
+        <div class="sidebar__logo-tagline">Enterprise Admin</div>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a class="sidebar__nav-link <%= "dashboard".equals(hdrActive) ? "active" : "" %>" href="dashboard?_nav=dashboard">
+        <span class="ms" aria-hidden="true">dashboard</span>
+        <span class="sidebar__nav-label">Dashboard</span>
+      </a>
+      <a class="sidebar__nav-link <%= "students".equals(hdrActive) ? "active" : "" %>" href="viewStudents?_nav=students">
+        <span class="ms" aria-hidden="true">group</span>
+        <span class="sidebar__nav-label">Students</span>
+      </a>
+      <a class="sidebar__nav-link <%= "add".equals(hdrActive) ? "active" : "" %>" href="index.jsp?_nav=add">
+        <span class="ms" aria-hidden="true">person_add</span>
+        <span class="sidebar__nav-label">Add Student</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">
+      <a class="sidebar__nav-link" href="#" onclick="return false;">
+        <span class="ms" aria-hidden="true">settings</span>
+        <span class="sidebar__nav-label">Settings</span>
+      </a>
+      <a class="sidebar__nav-link" href="#" onclick="return false;">
+        <span class="ms" aria-hidden="true">help</span>
+        <span class="sidebar__nav-label">Support</span>
+      </a>
+    </div>
+  </aside>
+
+  <header class="navbar">
+    <div class="topbar">
+      <div class="topbar__search">
+        <span class="ms topbar__search-icon" aria-hidden="true">search</span>
+        <input class="topbar__search-input" type="text" placeholder="Search for students, records, or files..." aria-label="Search">
+      </div>
+
+      <div class="topbar__spacer"></div>
+
+      <div class="topbar__icons" aria-label="Topbar actions">
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <span class="ms" aria-hidden="true">notifications</span>
+          <span class="icon-dot" aria-hidden="true"></span>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Help">
+          <span class="ms" aria-hidden="true">help</span>
+        </button>
+      </div>
+
+      <div class="topbar__divider" aria-hidden="true"></div>
+
+      <div class="topbar__user">
+        <div class="topbar__user-meta">
+          <div class="topbar__user-name"><%= Html.escape(hdrCurrentUser.isEmpty() ? "Administrator" : hdrCurrentUser) %></div>
+          <a class="topbar__logout" href="logout">Logout</a>
+        </div>
+        <div class="topbar__avatar" aria-hidden="true"><%= hdrInitials %></div>
+        <div class="topbar__role" aria-hidden="true"><%= hdrRoleLabel %></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-container">
+

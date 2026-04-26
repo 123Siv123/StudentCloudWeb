@@ -1,147 +1,81 @@
 <%@ page contentType="text/html;charset=UTF-8" %>
-<%@ page import="java.sql.*" %>
-<%@ page import="studentcloud.app.DBConnection" %>
-
-<%
-    if(session.getAttribute("user") == null){
-        response.sendRedirect("login.jsp");
-        return;
-    }
-%>
+<%@ page import="java.lang.Integer" %>
 
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
     <title>Dashboard | StudentCloud</title>
-
-    <style>
-        body {
-            margin:0;
-            font-family: Arial;
-            background: linear-gradient(135deg,#8e2de2,#4a00e0);
-            color:white;
-            padding:40px;
-        }
-
-        h1 {
-            text-align:center;
-            margin-bottom:30px;
-        }
-
-        .cards {
-            display:flex;
-            justify-content:center;
-            gap:20px;
-            flex-wrap:wrap;
-        }
-
-        .card {
-            background:white;
-            color:#4a00e0;
-            padding:25px;
-            border-radius:15px;
-            width:220px;
-            text-align:center;
-            box-shadow:0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .card h2 {
-            margin:10px 0;
-        }
-
-        .btns {
-            text-align:center;
-            margin-top:30px;
-        }
-
-        .btns a {
-            text-decoration:none;
-            background:white;
-            color:#4a00e0;
-            padding:12px 25px;
-            margin:10px;
-            border-radius:25px;
-            font-weight:bold;
-        }
-
-        .logout {
-            position:absolute;
-            top:20px;
-            right:30px;
-            background:white;
-            color:#4a00e0;
-            padding:10px 20px;
-            border-radius:20px;
-            text-decoration:none;
-            font-weight:bold;
-        }
-    </style>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700&display=swap">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
-
-<a href="logout" class="logout">Logout</a>
-
-<h1>📊 Dashboard</h1>
-
-<div class="cards">
+<% request.setAttribute("_nav", "dashboard"); %>
+<%@ include file="partials/appHeader.jspf" %>
 
 <%
-    int total = 0;
-    int aids = 0;
-    int ai = 0;
-    int ds = 0;
-
-    try {
-        Connection con = DBConnection.getConnection();
-        Statement st = con.createStatement();
-
-        ResultSet rs1 = st.executeQuery("SELECT COUNT(*) FROM students");
-        if(rs1.next()) total = rs1.getInt(1);
-
-        ResultSet rs2 = st.executeQuery("SELECT department, COUNT(*) FROM students GROUP BY department");
-        while(rs2.next()){
-            String dept = rs2.getString(1).toLowerCase();
-            int count = rs2.getInt(2);
-
-            if(dept.contains("aids")) aids = count;
-            else if(dept.contains("ai")) ai = count;
-            else if(dept.contains("ds")) ds = count;
-        }
-
-        con.close();
-    } catch(Exception e){
-        out.println("<p>Error loading data</p>");
-    }
+    int total = (request.getAttribute("total") == null) ? 0 : ((Integer) request.getAttribute("total")).intValue();
+    int aids = (request.getAttribute("aids") == null) ? 0 : ((Integer) request.getAttribute("aids")).intValue();
+    int ai = (request.getAttribute("ai") == null) ? 0 : ((Integer) request.getAttribute("ai")).intValue();
+    int ds = (request.getAttribute("ds") == null) ? 0 : ((Integer) request.getAttribute("ds")).intValue();
 %>
 
-    <div class="card">
-        <h3>Total Students</h3>
-        <h2><%= total %></h2>
-    </div>
-
-    <div class="card">
-        <h3>AIDS</h3>
-        <h2><%= aids %></h2>
-    </div>
-
-    <div class="card">
-        <h3>AI</h3>
-        <h2><%= ai %></h2>
-    </div>
-
-    <div class="card">
-        <h3>DS</h3>
-        <h2><%= ds %></h2>
-    </div>
-
+<div class="page-header">
+  <div class="page-header__left">
+    <div class="page-title">Dashboard</div>
+    <div class="page-subtitle">High-level student metrics</div>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn-secondary" href="index.jsp?_nav=add">Add Student</a>
+    <a class="btn btn-primary" href="viewStudents?_nav=students">View Students</a>
+  </div>
 </div>
 
-<div class="btns">
-    <a href="index.jsp">➕ Add Student</a>
-    <a href="viewStudents.jsp">📋 View Students</a>
+<div class="bento-grid">
+  <div class="bento-card bento-card--wide">
+    <div class="bento-card__top">
+      <div class="bento-kicker">Total Enrollment</div>
+      <div class="bento-chip bento-chip--success">
+        <span class="ms" aria-hidden="true">trending_up</span>
+        +12.5%
+      </div>
+    </div>
+    <div class="bento-value"><%= total %></div>
+    <div class="sparkline" aria-hidden="true">
+      <div class="sparkbar" style="height:40%"></div>
+      <div class="sparkbar" style="height:60%"></div>
+      <div class="sparkbar" style="height:55%"></div>
+      <div class="sparkbar" style="height:80%"></div>
+      <div class="sparkbar" style="height:70%"></div>
+      <div class="sparkbar sparkbar--accent" style="height:95%"></div>
+      <div class="sparkbar sparkbar--accent" style="height:90%"></div>
+    </div>
+  </div>
+
+  <div class="bento-card">
+    <div class="bento-icon bento-icon--blue"><span class="ms" aria-hidden="true">psychology</span></div>
+    <div class="bento-kicker">AIDS</div>
+    <div class="bento-value bento-value--sm"><%= aids %></div>
+    <div class="bento-sub">Artificial Intelligence &amp; Data Science</div>
+  </div>
+
+  <div class="bento-card">
+    <div class="bento-icon bento-icon--indigo"><span class="ms" aria-hidden="true">smart_toy</span></div>
+    <div class="bento-kicker">AI</div>
+    <div class="bento-value bento-value--sm"><%= ai %></div>
+    <div class="bento-sub">Artificial Intelligence Core</div>
+  </div>
+
+  <div class="bento-card">
+    <div class="bento-icon bento-icon--teal"><span class="ms" aria-hidden="true">database</span></div>
+    <div class="bento-kicker">DS</div>
+    <div class="bento-value bento-value--sm"><%= ds %></div>
+    <div class="bento-sub">Data Science &amp; Analytics</div>
+  </div>
 </div>
+
+<%@ include file="partials/appFooter.jspf" %>
 
 </body>
 </html>

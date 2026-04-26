@@ -2,66 +2,47 @@
 <html>
 <head>
     <title>Login | StudentCloud</title>
-    <style>
-        body {
-            margin:0;
-            font-family: Arial;
-            height:100vh;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            background: linear-gradient(135deg,#8e2de2,#4a00e0);
-        }
-
-        .login-box {
-            background:white;
-            padding:30px;
-            border-radius:12px;
-            width:300px;
-            text-align:center;
-        }
-
-        input {
-            width:100%;
-            padding:10px;
-            margin:10px 0;
-            border-radius:8px;
-            border:1px solid #ccc;
-        }
-
-        button {
-            width:100%;
-            padding:12px;
-            border:none;
-            border-radius:25px;
-            background:#4a00e0;
-            color:white;
-            font-weight:bold;
-            cursor:pointer;
-        }
-
-        .error {
-            color:red;
-            margin-bottom:10px;
-        }
-    </style>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700&display=swap">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<div class="login-shell">
+  <div class="login-card">
+    <div class="login-card__top">
+      <div class="login-title">Sign in</div>
+      <div class="login-subtitle">Access the StudentCloud portal</div>
+    </div>
 
-<div class="login-box">
+    <div class="login-card__body">
+      <% if("error".equals(request.getParameter("msg"))) { %>
+        <div class="alert alert-danger">
+          Invalid username or password
+        </div>
+      <% } %>
 
-    <h2>Login</h2>
-
-    <% if("error".equals(request.getParameter("msg"))) { %>
-        <div class="error">Invalid Username or Password</div>
-    <% } %>
-
-    <form action="login" method="post">
-        <input type="text" name="username" placeholder="Username" required>
-        <input type="password" name="password" placeholder="Password" required>
-        <button type="submit">Login</button>
-    </form>
-
+      <form action="login" method="post">
+        <div style="margin-bottom:12px;">
+          <div class="form-label">Username</div>
+          <div class="field-icon">
+            <span class="ms" aria-hidden="true">person</span>
+            <input class="form-control" type="text" name="username" placeholder="admin" required>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div class="form-label">Password</div>
+          <div class="field-icon">
+            <span class="ms" aria-hidden="true">lock</span>
+            <input class="form-control" type="password" name="password" placeholder="••••••••" required>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;height:44px;">
+          Sign In
+          <span class="ms" aria-hidden="true">login</span>
+        </button>
+      </form>
+    </div>
+  </div>
 </div>
 
 </body>

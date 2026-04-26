@@ -4,173 +4,161 @@
         return;
     }
 %>
-<%@ page import="java.sql.*" %>
-<%@ page import="studentcloud.app.DBConnection" %>
+<%@ page import="java.util.List" %>
+<%@ page import="studentcloud.model.Student" %>
+<%@ page import="java.util.Set" %>
+<%@ page import="studentcloud.web.Html" %>
+<%
+    String q = (request.getAttribute("q") == null) ? "" : String.valueOf(request.getAttribute("q"));
+    String dept = (request.getAttribute("dept") == null) ? "" : String.valueOf(request.getAttribute("dept"));
+    int curPage = (request.getAttribute("page") == null) ? 1 : ((Integer) request.getAttribute("page")).intValue();
+    int totalPages = (request.getAttribute("totalPages") == null) ? 1 : ((Integer) request.getAttribute("totalPages")).intValue();
+    int total = (request.getAttribute("total") == null) ? 0 : ((Integer) request.getAttribute("total")).intValue();
+
+    @SuppressWarnings("unchecked")
+    Set<String> roles = (Set<String>) session.getAttribute("roles");
+    boolean isAdmin = roles != null && roles.contains("ADMIN");
+%>
 
 <!DOCTYPE html>
 <html>
 <head>
     <title>View Students | StudentCloud</title>
-
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #8e2de2, #4a00e0);
-            padding: 40px;
-        }
-
-        h1 {
-            text-align: center;
-            color: white;
-            margin-bottom: 30px;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-            max-width: 900px;
-            margin: auto;
-        }
-
-        /* 🔍 SEARCH */
-        #searchInput {
-            width: 100%;
-            padding: 12px;
-            border-radius: 10px;
-            border: 1px solid #ccc;
-            margin-bottom: 20px;
-            outline: none;
-        }
-
-        #searchInput:focus {
-            border-color: #4a00e0;
-            box-shadow: 0 0 8px rgba(74,0,224,0.4);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th {
-            background: #8e2de2;
-            color: white;
-            padding: 12px;
-            text-align: center;
-        }
-
-        td {
-            padding: 12px;
-            text-align: center;
-            border-bottom: 1px solid #ddd;
-        }
-
-        tr:hover {
-            background-color: #f3e9ff;
-            transition: 0.3s;
-        }
-
-        .back {
-            text-align: center;
-            margin-top: 25px;
-        }
-
-        .back a {
-            text-decoration: none;
-            background: linear-gradient(135deg, #8e2de2, #4a00e0);
-            color: white;
-            padding: 12px 30px;
-            border-radius: 25px;
-            font-weight: bold;
-        }
-
-        /* 📱 MOBILE */
-        @media (max-width: 768px) {
-            table {
-                display: block;
-                overflow-x: auto;
-                white-space: nowrap;
-            }
-        }
-    </style>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700&display=swap">
+    <link rel="stylesheet" href="css/app.css">
 </head>
 
 <body>
+<% request.setAttribute("_nav", "students"); %>
+<%@ include file="partials/appHeader.jspf" %>
 
-<h1>Student List</h1>
+<div class="page-header">
+  <div class="page-header__left">
+    <div class="page-title">Students</div>
+    <div class="page-subtitle">Search, browse, and manage student records</div>
+  </div>
+  <div class="page-header__actions">
+    <a class="btn btn-primary" href="index.jsp?_nav=add">
+      <span class="ms" aria-hidden="true">add</span>
+      Add Student
+    </a>
+  </div>
+</div>
 
-<div class="card">
+<div class="table-shell">
+  <div class="table-shell__filters">
+    <form class="table-filters" action="viewStudents" method="get">
+      <input type="hidden" name="_nav" value="students">
+      <div class="table-search">
+        <span class="ms table-search__icon" aria-hidden="true">search</span>
+        <input class="table-search__input" type="text" name="q" value="<%= Html.escape(q) %>" placeholder="Filter by name or email...">
+      </div>
+      <div class="table-select">
+        <input class="table-select__input" type="text" name="dept" value="<%= Html.escape(dept) %>" placeholder="Department">
+      </div>
+      <button class="btn btn-secondary" type="submit">
+        <span class="ms" aria-hidden="true">filter_list</span>
+        Apply
+      </button>
+      <a class="btn btn-secondary" href="viewStudents?_nav=students">Reset</a>
+    </form>
+  </div>
 
-    <!-- 🔍 SEARCH BAR -->
-    <input type="text" id="searchInput" placeholder="Search by name or department..."
-           onkeyup="filterStudents()">
+  <div class="table-shell__meta">
+    <div class="table-meta">
+      <span>Showing</span>
+      <strong><%= total %></strong>
+      <span>students</span>
+      <span class="dot" aria-hidden="true"></span>
+      <span>Page</span>
+      <strong><%= curPage %></strong>
+      <span>/</span>
+      <strong><%= totalPages %></strong>
+    </div>
+    <div class="table-pager">
+      <% if (curPage > 1) { %>
+        <a class="icon-pill" href="viewStudents?_nav=students&q=<%= java.net.URLEncoder.encode(q, "UTF-8") %>&dept=<%= java.net.URLEncoder.encode(dept, "UTF-8") %>&page=1" title="First">
+          <span class="ms" aria-hidden="true">first_page</span>
+        </a>
+        <a class="icon-pill" href="viewStudents?_nav=students&q=<%= java.net.URLEncoder.encode(q, "UTF-8") %>&dept=<%= java.net.URLEncoder.encode(dept, "UTF-8") %>&page=<%= (curPage - 1) %>" title="Previous">
+          <span class="ms" aria-hidden="true">chevron_left</span>
+        </a>
+      <% } else { %>
+        <span class="icon-pill disabled" title="First"><span class="ms" aria-hidden="true">first_page</span></span>
+        <span class="icon-pill disabled" title="Previous"><span class="ms" aria-hidden="true">chevron_left</span></span>
+      <% } %>
 
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Department</th>
-            <th>Email</th>
-            <th>Action</th>
-        </tr>
+      <% if (curPage < totalPages) { %>
+        <a class="icon-pill" href="viewStudents?_nav=students&q=<%= java.net.URLEncoder.encode(q, "UTF-8") %>&dept=<%= java.net.URLEncoder.encode(dept, "UTF-8") %>&page=<%= (curPage + 1) %>" title="Next">
+          <span class="ms" aria-hidden="true">chevron_right</span>
+        </a>
+        <a class="icon-pill" href="viewStudents?_nav=students&q=<%= java.net.URLEncoder.encode(q, "UTF-8") %>&dept=<%= java.net.URLEncoder.encode(dept, "UTF-8") %>&page=<%= totalPages %>" title="Last">
+          <span class="ms" aria-hidden="true">last_page</span>
+        </a>
+      <% } else { %>
+        <span class="icon-pill disabled" title="Next"><span class="ms" aria-hidden="true">chevron_right</span></span>
+        <span class="icon-pill disabled" title="Last"><span class="ms" aria-hidden="true">last_page</span></span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="table-shell__table">
+      <table class="data-table data-table--dense">
+        <thead>
+          <tr>
+            <th data-sort="id">ID</th>
+            <th data-sort="name">Name</th>
+            <th data-sort="department">Department</th>
+            <th data-sort="email">Email</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
 
         <%
-            try {
-                Connection con = DBConnection.getConnection();
-                Statement st = con.createStatement();
-                ResultSet rs = st.executeQuery("SELECT * FROM students");
-
-                while (rs.next()) {
+            List<Student> students = (List<Student>) request.getAttribute("students");
+            if (students == null) {
+                out.println("<tr><td colspan='5'>Open this page via <b>/viewStudents</b></td></tr>");
+            } else if (students.isEmpty()) {
+                out.println("<tr><td colspan='5'>No students found</td></tr>");
+            } else {
+                for (Student s : students) {
         %>
         <tr class="student-row">
-            <td><%= rs.getInt("id") %></td>
-            <td><%= rs.getString("name") %></td>
-            <td><%= rs.getString("department") %></td>
-            <td><%= rs.getString("email") %></td>
+            <td><%= s.getId() %></td>
+            <td><%= Html.escape(s.getName()) %></td>
+            <td><%= Html.escape(s.getDepartment()) %></td>
+            <td><%= Html.escape(s.getEmail()) %></td>
             <td>
-                <a href="deleteStudent?id=<%= rs.getInt("id") %>"
-                   onclick="return confirm('Delete this student?');"
-                   style="color:red; font-weight:bold;">
-                   Delete
+              <div class="row-actions">
+                <a class="icon-action" href="student?id=<%= s.getId() %>" title="View">
+                  <span class="ms" aria-hidden="true">visibility</span>
                 </a>
+                <a class="icon-action" href="editStudent?id=<%= s.getId() %>" title="Edit">
+                  <span class="ms" aria-hidden="true">edit</span>
+                </a>
+                <% if (isAdmin) { %>
+                  <form action="deleteStudent" method="post" style="display:inline;">
+                    <input type="hidden" name="id" value="<%= s.getId() %>">
+                    <input type="hidden" name="csrfToken" value="<%= String.valueOf(session.getAttribute("csrfToken")) %>">
+                    <button class="icon-action icon-action--danger" type="submit" title="Delete" onclick="return confirm('Soft delete this student?');">
+                      <span class="ms" aria-hidden="true">delete</span>
+                    </button>
+                  </form>
+                <% } %>
+              </div>
             </td>
         </tr>
         <%
                 }
-                con.close();
-            } catch (Exception e) {
-                out.println("<tr><td colspan='5'>Error loading students</td></tr>");
             }
         %>
-    </table>
+        </tbody>
+      </table>
+  </div>
 </div>
 
-<div class="back">
-    <a href="welcome.jsp">Back to Welcome</a>
-</div>
-
-<!-- 🔥 SEARCH SCRIPT -->
-<script>
-function filterStudents() {
-    let input = document.getElementById("searchInput").value.toLowerCase();
-    let rows = document.getElementsByClassName("student-row");
-
-    for (let i = 0; i < rows.length; i++) {
-        let text = rows[i].innerText.toLowerCase();
-
-        if (text.includes(input)) {
-            rows[i].style.display = "";
-        } else {
-            rows[i].style.display = "none";
-        }
-    }
-}
-</script>
-
-
+<%@ include file="partials/appFooter.jspf" %>
 </body>
 </html>
